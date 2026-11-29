@@ -10,9 +10,11 @@ run(['ffmpeg','-loglevel','error','-y','-i','v0.wav','-af',f'volume={-14.5-li}dB
 D=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','vA.wav'],capture_output=True,text=True).stdout)
 X=float(sys.argv[1]); S=float(sys.argv[2])
 DL=float(sys.argv[3])  # BGM を入れ始めるリールの秒（曲は S 秒目から）
+FIN=float(sys.argv[5]) if len(sys.argv)>5 else 1.5  # BGM のフェードインの長さ
+HEAD=10**((float(sys.argv[6]) if len(sys.argv)>6 else 0)/20)  # 曲の出だし（静かな所）だけさらに上げる量（dB）
 ms=int(DL*1000); PRE=10**(float(sys.argv[4])/20) if len(sys.argv)>4 else 1.0  # サビの前だけ上げる量（dB）
 run(['ffmpeg','-loglevel','error','-y','-i','vA.wav','-ss',str(S),'-t',str(D-DL),'-i','freedom.wav','-filter_complex',
- f"[1:a]aformat=channel_layouts=stereo,volume={X}dB,adelay={ms}|{ms},volume='if(lt(t,31.5),{PRE},1)':eval=frame,afade=t=in:st={DL}:d=1.5,afade=t=out:st={D-2.0}:d=2.0,apad=whole_dur={D}[b];[b][0:a]sidechaincompress=threshold=0.05:ratio=3:attack=20:release=300[bd]",
+ f"[1:a]aformat=channel_layouts=stereo,volume={X}dB,adelay={ms}|{ms},volume='if(lt(t,{30.2-S+DL:.2f}),{PRE},1)':eval=frame,volume='if(lt(t,{DL+8:.2f}),{HEAD},if(lt(t,{DL+10:.2f}),{HEAD}+(1-{HEAD})*(t-{DL+8:.2f})/2,1))':eval=frame,afade=t=in:st={DL}:d={FIN},afade=t=out:st={D-2.0}:d=2.0,apad=whole_dur={D}[b];[b][0:a]sidechaincompress=threshold=0.05:ratio=3:attack=20:release=300[bd]",
  '-map','[bd]','-c:a','pcm_s16le','bdA.wav'])
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f,'-ac','1','-ar','8000','-f','f32le','-'],capture_output=True).stdout,np.float32)
 v=load('vA.wav'); b=load('bdA.wav'); sr=8000
