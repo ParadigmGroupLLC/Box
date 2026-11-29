@@ -27,20 +27,53 @@ RADIUS, EDGE, EDGE_MAX = 80, 70, 0.55
 OPEN_T = 1.5
 # カメラのカット（元動画の秒）ごとの切り出し (w, h, x, y)。clip.mp4（1920×1080）の座標
 SPK = (1760, 990, 40, 30)   # 話者（シャラン）の画：少しだけ寄せる
+WIDE = (1760, 990, 80, 45)  # 引きの画（2人と番組のセット）
+WIDE_AT = 950.0             # 引きの画を使う元動画の秒（946.19〜957.57 が引き）
 # 聞き手（ルイス）が映る所は ("fill", 埋めに使う元動画の秒) で、話者の画の別の所から同じ長さを使う
 SHOTS = [(0, 935.81, SPK), (935.81, 937.85, ("fill", 925.0)), (937.85, 946.19, SPK), (957.57, 992.44, SPK),
          (992.44, 995.40, ("fill", 985.0)), (995.40, 1013.26, SPK), (1023.93, 1053.0, SPK)]
-def pieces():
-    """SEGS をカメラのカットで分けた映像の切れ端 [(a, b, crop)]"""
+XF = 0.03  # 音のつなぎ目の重なり（cut_audio_sharran.py と同じ）。映像の長さからも引かないと、後ろほど口と声がずれる
+MERGE_GAP = 0.25  # 切った間がこれ以下なら、映像は切らずにつなげる（短いつなぎ目が続くとカクカクするため）
+# 引きの画で覆う所（リールの秒 r0〜r1 を、引きの画の元動画の秒 src から）。短いつなぎ目が残る所を覆う
+COVERS = [(2.39, 4.31, 950.0), (9.21, 10.50, 1014.0), (20.95, 22.35, 1016.0), (26.40, 27.54, 1018.5), (29.70, 31.42, 1020.0)]
+def _split_shots(a, b):
     out = []
-    for a, b in SEGS:
-        for s0, s1, c in SHOTS:
-            lo, hi = max(a, s0), min(b, s1)
-            if hi - lo > 0.001:
-                if isinstance(c[0], str):  # 聞き手の画：話者の画の別の所で同じ長さを埋める
-                    lo, hi, c = c[1] + (lo - s0), c[1] + (hi - s0), SPK
-                out.append((lo, hi, c))
+    for s0, s1, c in SHOTS:
+        lo, hi = max(a, s0), min(b, s1)
+        if hi - lo > 0.001:
+            if isinstance(c[0], str):  # 聞き手の画：話者の画の別の所で同じ長さを埋める
+                lo, hi, c = c[1] + (lo - s0), c[1] + (hi - s0), SPK
+            out.append((lo, hi, c))
     return out
+def pieces():
+    """映像の切れ端 [(a, b, crop)]（元動画の秒）"""
+    V = [(a, b - (XF if i < len(SEGS) - 1 else 0)) for i, (a, b) in enumerate(SEGS)]
+    G = []  # [始まり, 長さ, 元の終わり]
+    for a, b in V:
+        if G and 0 < a - G[-1][2] <= MERGE_GAP + XF: G[-1][1] += b - a; G[-1][2] = b
+        else: G.append([a, b - a, b])
+    base = []
+    for a, d, _ in G: base += _split_shots(a, a + d)
+    # 引きの画で覆う
+    out, t = [], 0.0
+    covers = sorted(COVERS)
+    for lo, hi, c in base:
+        d = hi - lo; t0, t1 = t, t + d; t = t1
+        cur = t0
+        for r0, r1, src in covers:
+            if r1 <= cur or r0 >= t1: continue
+            if r0 > cur: out.append((lo + (cur - t0), lo + (r0 - t0), c))
+            cs, ce = max(r0, cur), min(r1, t1)
+            out.append((src + (cs - r0), src + (ce - r0), WIDE))
+            cur = ce
+        if cur < t1: out.append((lo + (cur - t0), hi, c))
+    # 長さ0の切れ端を捨て、元動画で続いている切れ端は1つにまとめる
+    res = []
+    for lo, hi, c in out:
+        if hi - lo < 0.5 / FPS: continue
+        if res and res[-1][2] == c and abs(res[-1][1] - lo) < 0.002: res[-1] = (res[-1][0], hi, c)
+        else: res.append((lo, hi, c))
+    return res
 
 CREAM = (233, 220, 192)
 WHITE = (255, 255, 255)
