@@ -9,9 +9,10 @@ li,_=lufs('v0.wav')
 run(['ffmpeg','-loglevel','error','-y','-i','v0.wav','-af',f'volume={-14.5-li}dB,alimiter=limit=0.84:attack=5:release=50:level=disabled','-c:a','pcm_s16le','vA.wav'])
 D=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','vA.wav'],capture_output=True,text=True).stdout)
 X=float(sys.argv[1]); S=float(sys.argv[2])
-K=float(sys.argv[3]); env="volume='if(lt(t,7),0.6,if(lt(t,9),0.6+0.4*(t-7)/2,1))':eval=frame"  # 冒頭（曲のサビの終わり）だけ少し下げる
-run(['ffmpeg','-loglevel','error','-y','-i','vA.wav','-ss',str(S),'-t',str(D),'-i','freedom.wav','-filter_complex',
- f"[1:a]aformat=channel_layouts=stereo,volume={X}dB,{env},afade=t=in:d=1.5,afade=t=out:st={D-2.0}:d=2.0[b];[b][0:a]sidechaincompress=threshold=0.05:ratio=3:attack=20:release=300[bd]",
+DL=float(sys.argv[3])  # BGM を入れ始めるリールの秒（曲は S 秒目から）
+ms=int(DL*1000); PRE=10**(float(sys.argv[4])/20) if len(sys.argv)>4 else 1.0  # サビの前だけ上げる量（dB）
+run(['ffmpeg','-loglevel','error','-y','-i','vA.wav','-ss',str(S),'-t',str(D-DL),'-i','freedom.wav','-filter_complex',
+ f"[1:a]aformat=channel_layouts=stereo,volume={X}dB,adelay={ms}|{ms},volume='if(lt(t,31.5),{PRE},1)':eval=frame,afade=t=in:st={DL}:d=1.5,afade=t=out:st={D-2.0}:d=2.0,apad=whole_dur={D}[b];[b][0:a]sidechaincompress=threshold=0.05:ratio=3:attack=20:release=300[bd]",
  '-map','[bd]','-c:a','pcm_s16le','bdA.wav'])
 def load(f): return np.frombuffer(subprocess.run(['ffmpeg','-loglevel','error','-i',f,'-ac','1','-ar','8000','-f','f32le','-'],capture_output=True).stdout,np.float32)
 v=load('vA.wav'); b=load('bdA.wav'); sr=8000
