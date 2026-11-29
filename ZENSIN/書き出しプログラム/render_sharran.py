@@ -1,4 +1,4 @@
-# ZENSIN 書き出し（シャラン・スリヴァトサ「お金はスピード、富は時間が好き。」。Lewis Howes の回 ep.1975 の 15:04〜17:33。2026-11-29）
+# ZENSIN 書き出し（シャラン・スリヴァトサ「お金はスピード、豊かさは時間が好き。」。Lewis Howes の回 ep.1975 の 15:04〜17:33。2026-11-29）
 # 元動画：Lewis Howes「The School of Greatness」の全編（4K・29.97fps）。890〜1065 秒を 1920×1080 にした clip.mp4 を使う。
 # 番組の文字の重ねはない。聞き手が映る所は、話者の画で埋める
 # 指示書「最新の仕様」とマイロンの回（render_myron.py）の形に合わせる：
@@ -61,7 +61,7 @@ def font(size, path=SERIF, index=0):
 import json as _j
 _P=_j.load(open('plan.json'))
 SUBS=[tuple(x) for x in _P['subs']]
-TITLE = "お金はスピード、富は時間が好き。"
+TITLE = "お金はスピード、豊かさは時間が好き。"
 NAME_JA = "シャラン・スリヴァトサ"
 NAME_ROLE = "経営者"  # 話者名の前に何者かを書く（11/15 の指示）
 NAME_EN = "SHARRAN SRIVATSAA"
