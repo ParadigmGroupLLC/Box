@@ -13,6 +13,8 @@ def m(x):
     raise SystemExit(f'元の秒 {x} が、残した区間に入っていません')
 R=[(m(x),txt) for x,txt in C['SUBS']]
 R[0]=(0.0,R[0][1])
+FH=C.get('FIRST_HOLD')
+if FH and R[1][0]<FH: R[1]=(FH,R[1][1])  # 最初の字幕を FH 秒まで残してから、次に切りかえる（2026-11-30 の指示）
 for i in range(1,len(R)): assert R[i][0]>R[i-1][0], (R[i-1],R[i])
 P['subs']=[[a,round(R[i+1][0]-0.03,2) if i+1<len(R) else round(tot-0.05,2),txt] for i,(a,txt) in enumerate(R)]
 P['segs']=[[a,b] for a,b in S]; P['total']=tot
