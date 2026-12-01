@@ -1,0 +1,12 @@
+tonyA ../tonyA/ZENSIN_トニー・ロビンズ_商品に惚れるなお客さんに惚れろ_BGM_Outro_送付用.mp4
+tonyB ../tonyB/ZENSIN_トニー・ロビンズ_雇われていてもオーナーのように考えろ_BGM_Clocks_送付用.mp4
+tonyC ../tonyC/ZENSIN_トニー・ロビンズ_時間をお金に換えるのは最悪の取引だ_BGM_InThisShirt_送付用.mp4
+tonyD ../tonyD/ZENSIN_トニー・ロビンズ_目標の目的は手に入れることじゃない_BGM_Experience_送付用.mp4
+tonyE ../tonyE/ZENSIN_トニー・ロビンズ_頭の良さよりハングリーさ_BGM_Outro_送付用.mp4
+courage ../courage/ZENSIN_トニー・ロビンズ_勇気とは怖くないことじゃない_BGM_Experience_送付用.mp4
+deserve ../deserve/ZENSIN_シャラン・スリヴァトサ_目標にふさわしい人になれ_BGM_Clocks_送付用.mp4
+sharran ../sharran/ZENSIN_シャラン・スリヴァトサ_お金はスピード豊かさは時間が好き_v4_BGM_Freedom_送付用.mp4
+skip ../skip/ZENSIN_シャラン・スリヴァトサ_下手でもいいサボるのはだめだ_BGM_Outro_送付用.mp4
+sell ../sell/ZENSIN_マイロン・ゴールデン_売ると説き伏せるは違う_BGM_Experience_送付用.mp4
+kanjo ../kanjo/ZENSIN_ロバート・ハージャベック_本当にすごい営業は感情を売る_良い営業はから.mp4
+ford /home/user/Box/ZENSIN/完成動画/ハリソン・フォード_迷った先に天職があった_1700_明朝アニメ.mp4
