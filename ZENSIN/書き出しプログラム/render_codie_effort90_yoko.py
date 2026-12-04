@@ -156,6 +156,31 @@ def layout(sub):
             print("WARN line too wide", sub, x, file=sys.stderr)
     return items
 
+
+# ---- 横：字幕を横に広げる（12/4 の指示「横動画の字幕をもっと広げて、3行は長い」） ----
+# 1行に入るものは1行に、入らないものは「／」の位置で2行に分ける（左右の幅がいちばんそろう所で）
+MAXW = W - 240
+JOIN_SP = {"私より稼いでいるはず": "　", "大事なのは": "　"}  # この行のあとは、全角スペースを入れてつなぐ
+def _w(line, lead):
+    return sum(text_width(t, run_style(k)[0]) for t, k in parse_line(line, lead))
+def _join(parts):
+    out = ""
+    for p in parts:
+        if out: out += JOIN_SP.get(out.split("／")[-1].replace("【","").replace("】",""), "")
+        out += p
+    return out
+def widen(sub):
+    L = sub.split("／")
+    one = _join(L)
+    if _w(one, False) <= MAXW: return one
+    best = None
+    for i in range(1, len(L)):
+        a, b = _join(L[:i]), _join(L[i:])
+        m = max(_w(a, True), _w(b, False))
+        if best is None or m < best[0]: best = (m, a + "／" + b)
+    return best[1]
+SUBS = [(t0, t1, widen(s)) for t0, t1, s in SUBS]
+
 def draw_run(img, x, base, t, size, color, alpha=1.0):
     d = ImageDraw.Draw(img)
     f = font(size)
