@@ -8,3 +8,4 @@ out
 
 # HyperFrames の作業ファイル
 .hyperframes/
+.playwright-mcp/
