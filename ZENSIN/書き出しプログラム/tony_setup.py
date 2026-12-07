@@ -7,9 +7,12 @@ st=[]; t=0.0
 for i,(a,b) in enumerate(S):
     st.append(t); t+=b-a-(XF if i<len(S)-1 else 0)
 tot=round(t,2)
+K=[0]
 def m(x):
-    for i,(a,b) in enumerate(S):
-        if a-0.3<=x<=b+0.05: return max(0.0,round(st[i]+max(0,x-a),2))
+    # 字幕は話の順に並んでいるので、前の字幕が入った区間から先だけを探す（フックと本編で同じ秒が2回出てくるとき用）
+    for i in range(K[0],len(S)):
+        a,b=S[i]
+        if a-0.3<=x<=b+0.05: K[0]=i; return max(0.0,round(st[i]+max(0,x-a),2))
     raise SystemExit(f'元の秒 {x} が、残した区間に入っていません')
 R=[(m(x),txt) for x,txt in C['SUBS']]
 R[0]=(0.0,R[0][1])
