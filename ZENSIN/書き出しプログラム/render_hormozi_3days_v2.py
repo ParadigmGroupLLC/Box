@@ -80,6 +80,7 @@ WHITE = (255, 255, 255)
 SERIF = "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc"
 INTER = "/usr/share/fonts/opentype/inter/Inter-Regular.otf"
 SZ_LEAD, SZ_BODY, SZ_EMPH = 90, 120, 156  # 720基準 60/80/104 の1.5倍
+SZ_QUOTE = 86  # 「」つきのセリフは横一列にする（2026-12-08 の指示）。12文字でも幅 950 に収まる大きさ
 TRACK = -0.07
 X0, BOTTOM = 80, 723
 
@@ -99,24 +100,26 @@ NAME_JA = "アレックス・ホルモジ"
 NAME_ROLE = "起業家・投資家"  # 話者名の前に何者かを書く（11/15 の指示）
 NAME_EN = "ALEX HORMOZI"
 
-def parse_line(line, lead):
+def parse_line(line, lead, quote=False):
     runs, buf, mode = [], "", None
+    plain = "quote" if quote else ("lead" if lead else "body")
     i = 0
     while i < len(line):
         c = line[i]
         if c in "【《":
-            if buf: runs.append((buf, "lead" if lead else "body"))
+            if buf: runs.append((buf, plain))
             buf, mode = "", ("emph" if c == "【" else "top")
         elif c in "】》":
             runs.append((buf, mode)); buf, mode = "", None
         else:
             buf += c
         i += 1
-    if buf: runs.append((buf, "lead" if lead else "body"))
+    if buf: runs.append((buf, plain))
     return runs
 
 def run_style(kind):
     if kind == "lead": return SZ_LEAD, WHITE
+    if kind == "quote": return SZ_QUOTE, CREAM
     if kind == "body": return SZ_BODY, CREAM
     return SZ_EMPH, WHITE  # emph / top
 
@@ -130,9 +133,10 @@ def text_width(s, size):
 def layout(sub):
     """各行の run を、ベースラインそろえで並べる。返り値: [(x, baseline, text, kind, size, color)]"""
     lines = sub.split("／")
+    quote = "「" in sub          # 「」つきのセリフは横一列（2026-12-08 の指示）
     rows = []
     for li, line in enumerate(lines):
-        runs = parse_line(line, li == 0 and len(lines) > 1)
+        runs = parse_line(line, li == 0 and len(lines) > 1, quote)
         asc = max(font(run_style(k)[0]).getmetrics()[0] for _, k in runs)
         desc = max(font(run_style(k)[0]).getmetrics()[1] for _, k in runs)
         rows.append((runs, asc, desc))
@@ -178,7 +182,7 @@ def render_sub(sub, t, t0, t1):
     alpha = a_in * a_out
     dy = int(20 * (1 - a_in))
     for (x, base, txt, k, size, col) in items:
-        if k in ("lead", "body"):
+        if k in ("lead", "body", "quote"):   # 「」つきのセリフは、ふつうの字幕と同じく一度に出す
             draw_run(base_layer, x, base + dy, txt, size, col)
         else:
             delay, dur = (0.15, 0.35) if k == "emph" else (0.22, 0.45)
