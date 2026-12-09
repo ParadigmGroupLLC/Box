@@ -16,9 +16,17 @@ db=np.load("db.npy"); OFF=0
 #   105.42 終了 = 「favor.」の終わり。直後に間がなく「How about at the gym?」が始まる
 #   140.78 開始 = 「This is what I like to call compound pounding.」の直前。140.53 に番組側のパンチイン
 #   149.12 終了 = 「activity.」の終わり。149.2 から岩の差し込みへのディゾルブが始まる
-# 使わなかったもの：ジムで毎日1分の話（106.5〜128 ごろ。入れると60秒近くなる）
+# 12/9 17:19 指示「1分の動画にしていいからもう少し具体的にやるべきことも入れながら」を受けて、
+# ジムで毎日1分の話（106.5〜129.7）を追加した。約59秒になる。
+#   111.18 終了 = 「46.」の終わり。直後の「Do you know what that starts to do to you?
+#                 You start knowing you're different. You start knowing you obliterate standards.」
+#                 （約6秒の繰り返し）は割愛。111.14〜111.22 のどこで切っても 46 は欠けないことを確認済み
+#   117.24 開始 = 「You start knowing you can break through.」の頭。直前 standards. の尻尾は入らない
+#   129.65 終了 = 「life.」の終わり。129.88 以降だと次語 Nevermind の頭が漏れて
+#                 「Never is what I like…」に化ける（境界シミュレーションで確認。129.55〜129.75 は安全）
 PARTS=[(58.69,78.94),    # Same ability ... One makes 9,000 more contacts. Who's going to win?
-       (92.82,105.42),   # 300 more swings ... You begin to stack the odds in your favor.
+       (92.82,111.18),   # 300 more swings ... How about at the gym? ... supposed to be 45, you do 46.
+       (117.24,129.65),  # You start knowing you can break through. ... mindset for the rest of your life.
        (140.78,149.12)]  # This is what I like to call compound pounding. ... massive activity.
 PRE,POST,CAP,K=0.10,0.14,0.60,0.30  # 本当の無音だけを詰める
 s=db; thr=-42.0
