@@ -28,5 +28,7 @@ s=re.sub(r'^# ZENSIN 書き出し.*\n', C['HEAD']+'\n', s, count=1, flags=re.M)
 s=re.sub(r'clip.mov の 0 秒 = 元動画の \d+ 秒', f"clip.mov の 0 秒 = 元動画の {C['SRC0']} 秒", s)
 s=re.sub(r'^SHOTS = \[.*\n', 'SHOTS = '+repr(C['SHOTS']).replace("(1700, 956, 220, 0)",'SPK').replace("(1280, 720, 440, 0)",'MED')+'  # カメラは1台。つなぎ目ごとに切り出しを切りかえる\n', s, count=1, flags=re.M)
 s=re.sub(r'^TITLE = .*\n', f"TITLE = {json.dumps(C['TITLE'],ensure_ascii=False)}\n", s, count=1, flags=re.M)
+for k in ('NAME_JA','NAME_ROLE','NAME_EN'):
+    if k in C: s=re.sub(rf'^{k} = .*$', f'{k} = '+json.dumps(C[k],ensure_ascii=False), s, count=1, flags=re.M)
 open('render.py','w').write(s)
 print('total',tot)
