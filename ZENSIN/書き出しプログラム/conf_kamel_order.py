@@ -83,3 +83,7 @@ PARTS=[(49.25,67.82),    # 新しい1〜4枚目：（「And so」は外す。「
 #   DUCK：「or a paycheck」は DUCK なしで large・base とも正しいので外した。「missed the mark」は書き出した音で base が「missed them all」になるので -3 のまま。
 #   19.3〜20.6 の -6（large の「living on a lesson」）と 30.0〜30.9 の -9（large・base の「There's so much more」）を足した
 #   結果 -13.5 LUFS・ピーク -2.2 dBTP（3本とも同じ）。声と BGM の差 9.5dB。案B（Clocks）は歌のない所が 0〜29.5秒と 205〜232秒しかなく、46.5秒に足りないので作らなかった
+# ---- BGM を 0秒から入れた版（2026-12-19、オーナー「0秒からBGM入れて」）。作業は scratchpad/kamel/work5/mix0 ----
+# 音：DUCK="0.0,4.4,5;19.3,20.6,-6;28.6,29.6,-3;30.0,30.9,-9;44.3,51.2,-5" FADEIN=0.005 CH=111.08 python3 -I mix_bgm.py -2.4 68.08 0 0 0.3 0
+#   曲の 68.08秒をリールの 0秒に（曲とリールの秒の対応は Experience の版と同じ）。0〜4.4秒は BGM を +5dB（声に合わせて下がるしくみで小さく聞こえたため）
+#   結果 -13.5 LUFS・ピーク -1.8 dBTP。声と BGM の差 9.1dB。large・base とも全文が聞き取れる
