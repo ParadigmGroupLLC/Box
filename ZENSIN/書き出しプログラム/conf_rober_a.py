@@ -15,8 +15,9 @@ SHOTS=[tuple(x[:2])+((tuple(x[2]) if x[2][0]!="hold" else (x[2][0],x[2][1],tuple
 c=lambda t: t-260
 # 字幕の幅（2026-12-25 に測った）：本文の字（120px）は1行8文字、1行目の小さい字（90px）は11文字までしか右の端 1030px に収まらない。
 #   言葉は md の案A のまま変えず、改行の位置だけ直した。4行に収まらない5・6・9枚目は、言葉の切れ目で2枚に分けた（a・b）。
+#   1枚目は 2026-12-25 の指示「出だしの字幕が少し難しいから言い方を変えて」で「何でも知っている専門家／じゃないことが／【強み】になる／時もある」から変えた（意味は同じ。右の端 749px）
 #   10枚目は分けると前半が約1.1秒になるので1枚のまま、「受け入れ」と「前へ」の間の改行を「、」にした（デイモンド案C の「1つ目は、」と同じ扱い）
-SUBS=[(c(300.00),"何でも知っている専門家／じゃないことが／【強み】になる／時もある"),          # 1 Sometimes it's an advantage not to be the expert with all the experience.
+SUBS=[(c(300.00),"経験がないことが／【強み】になる／時もある"),                            # 1 Sometimes it's an advantage not to be the expert with all the experience.
       (c(265.60),"この先のことをよく／知らないほうが／未来に【前向き】／になれる"),          # 2 Naive optimism means it's easier to be optimistic about your future when you're sort of naive about what lies ahead.
       (c(273.90),"何を知らないのかも／【知らない】時は"),                                    # 3 When you don't know what you don't know.
       (c(276.62),"たとえば、MITに来た／最初の週を／思い出して"),                             # 4 As an example, think back on the first week at MIT.
